@@ -1,0 +1,20 @@
+# Copy to config.toml (git-ignored) and fill in your own values.
+# Every key can also be set as AUTOBUY_<KEY> in the environment or in .env.
+
+# --- Required ---
+product_url = "https://www.amazon.de/dp/XXXXXXXXXX"
+max_price = 10.00 # EUR, item price on the product page
+max_total = 15.00 # EUR, order total at checkout incl. shipping
+
+# --- Safety ---
+dry_run = true # false = BUYS FOR REAL, with real money
+
+# --- Timing ---
+# deal_time = 2030-01-31T14:00:00 # local time; leave out to start immediately
+start_early_minutes = 8  # start this long before deal_time
+probe_every_s = 4        # try Buy Now this often even if the price looks too high
+reload_pause_s = 0.2     # pause between product page reloads
+checkout_timeout_s = 20  # max time from Buy Now to the order button
+
+# --- Browser ---
+cdp_url = "http://localhost:9222"
