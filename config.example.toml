@@ -2,9 +2,9 @@
 # Every key can also be set as AUTOBUY_<KEY> in the environment or in .env.
 
 # --- Required ---
-product_url = "https://www.amazon.de/dp/XXXXXXXXXX"
-max_price = 10.00 # EUR, item price on the product page
-max_total = 15.00 # EUR, order total at checkout incl. shipping
+product_url = "https://www.amazon.de/dp/XXXXXXXXXX" # amazon.de, amazon.com or amazon.co.uk
+max_price = 10.00 # item price on the product page, in the currency of the marketplace
+max_total = 15.00 # order total at checkout incl. shipping and tax
 
 # --- Safety ---
 dry_run = true # false = BUYS FOR REAL, with real money

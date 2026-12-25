@@ -8,5 +8,5 @@ Rules that protect the user's money:
 - Nothing that runs after the click and before that return may raise. This includes `alert`.
 - `read_total` returns the largest matching amount. Keep it conservative.
 - Price limits reject NaN and infinity, because `total > nan` is always false.
-
-Known gap: if the total is unreadable, the order proceeds when the product page price is within `max_price`. `max_total` is not enforced in that case.
+- Never order when the total is unreadable. Do not fall back to the product page price: it excludes shipping and US sales tax.
+- `parsing.py` rejects prices in another currency or without two decimals. Never strip symbols or separators to make a price parse: `€1,299.99` once became 1.30 that way.

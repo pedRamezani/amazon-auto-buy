@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
         prog="amazon-auto-buy",
-        description="Watch an Amazon.de deal and buy it. CAUTION: this can spend real money!",
+        description="Watch an Amazon deal and buy it. CAUTION: this can spend real money!",
         epilog=f"Priority: arguments > {ENV_PREFIX}* environment variables > .env > config file.",
     )
     parser.add_argument("--config", type=Path, help=f"config file (default: {DEFAULT_CONFIG})")
@@ -29,7 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--now", action="store_true", help="start immediately, ignoring deal_time")
     parser.add_argument("--url", help="override product_url")
-    parser.add_argument("--max", type=float, help="override both max_price and max_total (EUR)")
+    parser.add_argument(
+        "--max", type=float, help="override both max_price and max_total, in the currency of the marketplace"
+    )
     return parser
 
 

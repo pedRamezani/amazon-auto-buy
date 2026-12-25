@@ -11,8 +11,10 @@
 
 ## Amazon quirks
 
+- `CURRENCIES` in `config.py` lists the supported marketplaces. A new one also needs its number format and page texts in `parsing.py`.
+- The number format depends on the page language, not the marketplace: amazon.de in English shows `€1,234.56`.
 - The bot attaches over CDP to a browser the user is logged in to. It does not launch one, so `playwright install` is not needed.
-- Checkout is either a Turbo modal inside an iframe or a full page with optional "Weiter" steps. `find_step` handles both.
+- Checkout is either a Turbo modal inside an iframe or a full page with optional Continue ("Weiter") steps. `find_step` handles both.
 - Button ids vary between A/B variants, so selectors list several alternatives.
 - Some deals only show their price after Buy Now, hence the regular probing at a high price.
 - A missing selector can mean "sold out" or "Amazon changed the page". Log its constant name when it does not match, so users can tell which one to fix.

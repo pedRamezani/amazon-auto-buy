@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A Playwright bot that watches an Amazon.de deal and buys it once the price drops below a limit.
+A Playwright bot that watches an Amazon deal and buys it once the price drops below a limit.
 
 **This can spend real money.** Never run it without `--dry-run`: the local `config.toml` may be set to buy for real.
 
