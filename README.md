@@ -1,6 +1,6 @@
 # amazon-auto-buy
 
-Watches an Amazon.de deal and buys it once the price drops below your limit.
+Watches an Amazon deal (amazon.de, amazon.com or amazon.co.uk) and buys it once the price drops below your limit.
 
 > [!CAUTION]
 > ## 💸 This can spend real money!
@@ -8,7 +8,7 @@ Watches an Amazon.de deal and buys it once the price drops below your limit.
 > With `dry_run = false` it places **real, binding orders** on your Amazon account **without asking**.
 >
 > - **Use at your own risk.** The author accepts no liability for orders, costs, account bans or anything else. See [LICENSE](LICENSE).
-> - **The limits can fail.** If the checkout total can't be read, only the product page price is checked, so **shipping may come on top**.
+> - **The limits can fail.** They rely on reading prices from Amazon's pages, which can change at any time.
 > - Automated buying may violate Amazon's terms. This project is not affiliated with Amazon.
 
 ## Quickstart
@@ -51,11 +51,13 @@ Mix and match. Highest priority first:
 
 | Key | Argument | Default | Meaning |
 | --- | --- | --- | --- |
-| `product_url` | `--url` | *required* | Product page |
-| `max_price` | `--max` (sets both) | *required* | Max item price in € |
-| `max_total` | `--max` (sets both) | *required* | Max order total in €, incl. shipping |
+| `product_url` | `--url` | *required* | Product page on amazon.de, amazon.com or amazon.co.uk |
+| `max_price` | `--max` (sets both) | *required* | Max item price, in the currency of the marketplace |
+| `max_total` | `--max` (sets both) | *required* | Max order total, incl. shipping and tax |
 | `dry_run` | `--dry-run` / `--no-dry-run` | `true` | Stop before the final click |
 | `deal_time` | `--now` (ignores it) | start now | Deal start, local time |
+
+On amazon.com, product pages show prices without sales tax, so leave room for it in `max_total`.
 
 Timing and browser options are in [config.example.toml](config.example.toml). `config.toml`, `.env` and `screenshots/` are git-ignored.
 
@@ -63,13 +65,13 @@ Timing and browser options are in [config.example.toml](config.example.toml). `c
 
 1. Reloads the product page from shortly before `deal_time`.
 2. Tries **Buy Now** when the price is low enough, and every few seconds anyway, as some deals only show their price at checkout.
-3. Checks the order total against `max_total`, then orders once and stops.
+3. Checks the order total against `max_total`, then orders once and stops. It never orders if it cannot read the total.
 
 It pauses for captchas so you can solve them. On macOS it also alerts you by sound.
 
 ## Troubleshooting
 
-Amazon changes its pages now and then. If the log says `no match` for something you can see in the browser (e.g. `BUY_NOW: no match`), update that constant in [checkout.py](src/amazon_auto_buy/checkout.py) or [watcher.py](src/amazon_auto_buy/watcher.py). Failed checkouts also save a screenshot to `screenshots/`.
+Amazon changes its pages now and then. If the log says `no match` for something you can see in the browser (e.g. `BUY_NOW: no match`), update that constant in [checkout.py](src/amazon_auto_buy/checkout.py) or [watcher.py](src/amazon_auto_buy/watcher.py). If it says `no total in ... found`, check that Amazon shows prices in the currency of the marketplace, then update `TOTAL_LABEL` in [parsing.py](src/amazon_auto_buy/parsing.py). Failed checkouts also save a screenshot to `screenshots/`.
 
 ## Development
 

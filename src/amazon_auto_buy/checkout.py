@@ -33,7 +33,7 @@ PLACE_ORDER = (
 )
 """Final order button of the full checkout."""
 CONTINUE = "#checkout-primary-continue-button-id input, #checkout-secondary-continue-button-id input"
-"""'Weiter' button on intermediate full checkout steps (item problems, address, payment)."""
+"""Continue ('Weiter') button on intermediate full checkout steps (item problems, address, payment)."""
 
 
 class Outcome(enum.StrEnum):
@@ -79,19 +79,15 @@ def js_click(locator: Locator) -> None:
     locator.evaluate("el => el.click()")
 
 
-def is_within_limits(text: str, kind: str, product_price: float | None, settings: Settings) -> bool:
-    """Final safety check on the checkout total."""
-    total = read_total(text)
-    if total is not None:
-        log(f"{kind}: checkout total €{total:.2f} (limit €{settings.max_total:.2f})")
-        return total <= settings.max_total
-
-    # Unreadable total: only proceed if the product page already showed a price under the limit
-    if product_price is not None and product_price <= settings.max_price:
-        log(f"{kind}: total not readable, product page was €{product_price:.2f} -> OK")
-        return True
-    log(f"{kind}: total not readable and no cheap product price -> skip")
-    return False
+def is_within_limits(text: str, kind: str, settings: Settings) -> bool:
+    """Final safety check on the checkout total. An unreadable total is never within the limits."""
+    currency = settings.currency
+    total = read_total(text, currency)
+    if total is None:
+        log(f"{kind}: no total in {currency} found -> skip. If the page shows one, TOTAL_LABEL may be outdated.")
+        return False
+    log(f"{kind}: checkout total {currency}{total:.2f} (limit {currency}{settings.max_total:.2f})")
+    return total <= settings.max_total
 
 
 def click_order_button(button: Locator) -> None:
@@ -109,9 +105,9 @@ def click_order_button(button: Locator) -> None:
     alert("Order button clicked!")
 
 
-def place_or_skip(step: CheckoutStep, product_price: float | None, settings: Settings) -> Outcome:
+def place_or_skip(step: CheckoutStep, settings: Settings) -> Outcome:
     """Place the order if it is within the limits and this is not a dry run."""
-    if not is_within_limits(step.text, step.kind, product_price, settings):
+    if not is_within_limits(step.text, step.kind, settings):
         return Outcome.TOO_EXPENSIVE
     if settings.dry_run:
         log("DRY RUN: would click the order button now. Not buying.")
@@ -163,8 +159,8 @@ def log_selector_states(page: Page) -> None:
 
 
 def click_continue(page: Page, button: Locator) -> None:
-    """Click 'Weiter' and wait up to 5 s for the step to change."""
-    log("Checkout step -> clicking 'Weiter'")
+    """Click Continue and wait up to 5 s for the step to change."""
+    log("Checkout step -> clicking Continue")
     url_before = page.url
     js_click(button)
     for _ in range(50):
@@ -189,7 +185,7 @@ def start_checkout(page: Page) -> bool:
     return True
 
 
-def try_checkout(page: Page, product_price: float | None, settings: Settings) -> Outcome:
+def try_checkout(page: Page, settings: Settings) -> Outcome:
     """Click Buy Now and push through checkout."""
     if not start_checkout(page):
         return Outcome.SOLD_OUT
@@ -204,7 +200,7 @@ def try_checkout(page: Page, product_price: float | None, settings: Settings) ->
                 if is_sold_out(step.text):
                     return Outcome.SOLD_OUT
                 if step.is_final:
-                    return place_or_skip(step, product_price, settings)
+                    return place_or_skip(step, settings)
                 if continues >= MAX_CONTINUE_STEPS:
                     return Outcome.FAILED
                 continues += 1

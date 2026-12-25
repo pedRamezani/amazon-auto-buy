@@ -53,6 +53,25 @@ def test_unsafe_limits_are_rejected(limit: str) -> None:
         parse_settings([f"--max={limit}"])
 
 
+@pytest.mark.parametrize(
+    ("url", "currency"),
+    [
+        ("https://www.amazon.de/dp/X", "€"),
+        ("https://amazon.com/dp/X", "$"),
+        ("https://www.amazon.co.uk/dp/X", "£"),
+    ],
+)
+def test_currency_follows_the_marketplace(url: str, currency: str) -> None:
+    assert parse_settings(["--url", url]).currency == currency
+
+
+@pytest.mark.parametrize("host", ["www.amazon.com.au", "www.amazon.co.jp", "notamazon.com", "amazon.com.example.com"])
+def test_unsupported_marketplace_is_rejected(host: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        parse_settings(["--url", f"https://{host}/dp/X"])
+    assert "unsupported marketplace" in capsys.readouterr().err
+
+
 def test_unknown_key_is_rejected(config_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
     config_file.write_text(CONFIG + "dry_rnu = true\n")
     with pytest.raises(SystemExit):
@@ -65,7 +84,7 @@ def test_missing_config_is_rejected(config_file: Path) -> None:
     with pytest.raises(SystemExit):
         parse_settings([])
     with pytest.raises(SystemExit):
-        parse_settings(["--config", "nope.toml", "--url", "https://example.com", "--max", "1"])
+        parse_settings(["--config", "nope.toml", "--url", "https://www.amazon.de/dp/X", "--max", "1"])
 
 
 def test_templates_are_valid_and_safe(config_file: Path) -> None:

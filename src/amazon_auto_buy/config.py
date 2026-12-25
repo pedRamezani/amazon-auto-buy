@@ -5,13 +5,33 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import Field, HttpUrl, NaiveDatetime
+from pydantic import AfterValidator, Field, HttpUrl, NaiveDatetime
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict, TomlConfigSettingsSource
 
 ENV_PREFIX = "AUTOBUY_"
 
+CURRENCIES = {"amazon.de": "€", "amazon.com": "$", "amazon.co.uk": "£"}
+"""Currency symbol of each supported marketplace."""
+
+
+def currency_of(url: HttpUrl) -> str:
+    """Return the currency symbol of the URL's marketplace, raising ValueError if it is not supported."""
+    for domain, symbol in CURRENCIES.items():
+        if f".{url.host}".endswith(f".{domain}"):
+            return symbol
+    msg = f"unsupported marketplace, expected one of: {', '.join(CURRENCIES)}"
+    raise ValueError(msg)
+
+
+def check_marketplace(url: HttpUrl) -> HttpUrl:
+    """Reject URLs of unsupported marketplaces, so that the currency is always known."""
+    currency_of(url)
+    return url
+
+
+ProductUrl = Annotated[HttpUrl, AfterValidator(check_marketplace)]
 # NaN must be rejected: `total > nan` is always False and would disable the limit.
-Euro = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+Price = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 Duration = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -20,11 +40,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix=ENV_PREFIX, extra="forbid", frozen=True)
 
-    product_url: HttpUrl
-    max_price: Euro
+    product_url: ProductUrl
+    max_price: Price
     """Max item price on the product page."""
-    max_total: Euro
-    """Max order total at checkout, including shipping."""
+    max_total: Price
+    """Max order total at checkout, including shipping and tax."""
     dry_run: bool = True
     """Stop right before the final order click."""
 
@@ -38,6 +58,11 @@ class Settings(BaseSettings):
 
     cdp_url: str = "http://localhost:9222"
     """Remote debugging address of the running browser."""
+
+    @property
+    def currency(self) -> str:
+        """Currency symbol of the marketplace, which all prices and limits are in."""
+        return currency_of(self.product_url)
 
     @property
     def start_time(self) -> datetime.datetime | None:

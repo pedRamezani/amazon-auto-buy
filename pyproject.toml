@@ -1,7 +1,7 @@
 [project]
 name = "amazon-auto-buy"
 version = "0.0.1"
-description = "Watches an Amazon.de deal and buys it once the price drops below your limit."
+description = "Watches an Amazon deal and buys it once the price drops below your limit."
 authors = [{ name = "Pedram Ramezani" }]
 readme = "README.md"
 license = "MIT"
